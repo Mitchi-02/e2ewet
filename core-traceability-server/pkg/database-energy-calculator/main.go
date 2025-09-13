@@ -87,7 +87,7 @@ func (d *DatabaseEnergyCalculator) CalculateEnergyConsumption(span common.Span) 
 		},
 	})
 
-	return d.getEnergyConsumption(span.StartTimeUnixNano, span.EndTimeUnixNano+1e9), fullStatement, database, connectionString, span.StartTimeUnixNano, span.EndTimeUnixNano
+	return d.getEnergyConsumption(span.StartTimeUnixNano, span.EndTimeUnixNano), fullStatement, database, connectionString, span.StartTimeUnixNano, span.EndTimeUnixNano
 }
 
 func (d *DatabaseEnergyCalculator) getEnergyConsumption(startTime, endTime int64) float64 {
