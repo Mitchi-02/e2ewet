@@ -1,0 +1,188 @@
+syntax = "proto3";
+
+package jaeger.api_v3;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "./output";
+
+message TracesData {
+  repeated ResourceSpans resource_spans = 1;
+}
+
+message KeyValue {
+  string key = 1;
+  AnyValue value = 2;
+}
+
+message AnyValue {
+  oneof value {
+    string string_value = 1;
+    bool bool_value = 2;
+    int64 int_value = 3;
+    double double_value = 4;
+    ArrayValue array_value = 5;
+    KeyValueList kvlist_value = 6;
+    bytes bytes_value = 7;
+  }
+}
+
+message ArrayValue {
+  repeated AnyValue values = 1;
+}
+
+message KeyValueList {
+  repeated KeyValue values = 1;
+}
+
+message Resource {
+  repeated KeyValue attributes = 1;
+  uint32 dropped_attributes_count = 2;
+}
+
+
+message ResourceSpans {
+  reserved 1000;
+  
+  Resource resource = 1;
+  repeated ScopeSpans scope_spans = 2;
+  string schema_url = 3;
+}
+
+
+message ScopeSpans {
+  InstrumentationScope scope = 1;
+  repeated Span spans = 2;
+  string schema_url = 3;
+}
+
+message InstrumentationScope {
+  string name = 1;
+  string version = 2;
+  repeated KeyValue attributes = 3;
+  uint32 dropped_attributes_count = 4;
+}
+
+
+
+
+message Span {
+  bytes trace_id = 1;
+  bytes span_id = 2;
+  string trace_state = 3;
+  bytes parent_span_id = 4;
+  fixed32 flags = 16;
+  string name = 5;
+  
+  enum SpanKind {
+    SPAN_KIND_UNSPECIFIED = 0;
+    SPAN_KIND_INTERNAL = 1;
+    SPAN_KIND_SERVER = 2;
+    SPAN_KIND_CLIENT = 3;
+    SPAN_KIND_PRODUCER = 4;
+    SPAN_KIND_CONSUMER = 5;
+  }
+  
+  SpanKind kind = 6;
+  fixed64 start_time_unix_nano = 7;
+  fixed64 end_time_unix_nano = 8;
+  repeated KeyValue attributes = 9;
+  uint32 dropped_attributes_count = 10;
+  
+  message Event {
+    fixed64 time_unix_nano = 1;
+    string name = 2;
+    repeated KeyValue attributes = 3;
+    uint32 dropped_attributes_count = 4;
+  }
+  
+  repeated Event events = 11;
+  uint32 dropped_events_count = 12;
+  
+  message Link {
+    bytes trace_id = 1;
+    bytes span_id = 2;
+    string trace_state = 3;
+    repeated KeyValue attributes = 4;
+    uint32 dropped_attributes_count = 5;
+    fixed32 flags = 6;
+  }
+  
+  repeated Link links = 13;
+  uint32 dropped_links_count = 14;
+  Status status = 15;
+}
+
+message Status {
+  reserved 1;
+  
+  string message = 2;
+  
+  enum StatusCode {
+    STATUS_CODE_UNSET = 0;
+    STATUS_CODE_OK = 1;
+    STATUS_CODE_ERROR = 2;
+  }
+  
+  StatusCode code = 3;
+}
+
+enum SpanFlags {
+  SPAN_FLAGS_DO_NOT_USE = 0;
+  SPAN_FLAGS_TRACE_FLAGS_MASK = 0x000000FF;
+}
+
+
+message GetTraceRequest {
+  string trace_id = 1;
+  google.protobuf.Timestamp start_time = 2;
+  google.protobuf.Timestamp end_time = 3;
+  bool raw_traces = 4;
+}
+
+message TraceQueryParameters {
+  string service_name = 1;
+  string operation_name = 2;
+  map<string, string> attributes = 3;
+  google.protobuf.Timestamp start_time_min = 4;
+  google.protobuf.Timestamp start_time_max = 5;
+  int32 search_depth = 8;
+}
+
+message FindTracesRequest {
+  TraceQueryParameters query = 1;
+}
+
+message Operation {
+  string name = 1;
+  string span_kind = 2;
+}
+
+message GetOperationsResponse {
+  repeated Operation operations = 1;
+}
+
+service QueryService {
+  // GetTrace returns a single trace.
+  // Note that the JSON response over HTTP is wrapped into result envelope "{"result": ...}"
+  // It means that the JSON response cannot be directly unmarshalled using JSONPb.
+  // This can be fixed by first parsing into user-defined envelope with standard JSON library
+  // or string manipulation to remove the envelope. Alternatively generate objects using OpenAPI.
+  rpc GetTrace(GetTraceRequest) returns (stream TracesData) {}
+  rpc FindTraces(FindTracesRequest) returns (stream TracesData) {}
+}
+
+message GRPCGatewayError {
+  message GRPCGatewayErrorDetails {
+    int32 grpcCode = 1;
+    int32 httpCode = 2;
+    string message = 3;
+    string httpStatus = 4;
+  }
+
+  GRPCGatewayErrorDetails error = 1;
+}
+
+message GRPCGatewayWrapper {
+  TracesData result = 1;
+}

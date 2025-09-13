@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <link rel="stylesheet" href="./styles/popup.css" />
+    </head>
+    <body>
+        <div class="container">
+            <h3>Frontend Energy Agent</h3>
+
+            <div class="status-area">
+                <span id="statusIcon"></span>
+                <span id="statusText">Initializing...</span>
+                <div id="spinner" class="spinner hidden"></div>
+            </div>
+
+            <div class="user-events-section">
+                <h4>What Actions Should We Monitor?</h4>
+                <p class="description">
+                    Choose which of your actions we should monitor to help
+                    measure how much energy this website uses. This helps make
+                    websites more environmentally friendly!
+                </p>
+                <p class="monitoring-info">
+                    <strong>No events selected:</strong> You'll get a basic
+                    summary of energy use across the website, server, and
+                    database.
+                    <br />
+                    <strong>Events selected:</strong> You'll see detailed
+                    information about your interactions, including server
+                    requests and database activity.
+                </p>
+                <div class="checkbox-group">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="userEvents"
+                            value="click"
+                            checked
+                        />
+                        Click
+                    </label>
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="userEvents"
+                            value="submit"
+                        />
+                        Submit
+                    </label>
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="userEvents"
+                            value="keypress"
+                        />
+                        Keypress
+                    </label>
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="userEvents"
+                            value="focus"
+                        />
+                        Focus
+                    </label>
+                    <label>
+                        <input type="checkbox" name="userEvents" value="blur" />
+                        Blur
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <script src="./scripts/popup.js" type="module"></script>
+    </body>
+</html>

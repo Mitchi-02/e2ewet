@@ -1,0 +1,288 @@
+openapi: 3.0.3
+info:
+    title: Energy Traceability Core API
+    description: A Go-based HTTP service that calculates and traces energy consumption across frontend, backend, and database operations using distributed tracing data.
+    version: 1.0.0
+    contact:
+        name: Energy Traceability System
+servers:
+    - url: http://localhost:8080
+      description: Development server
+
+paths:
+    /coarse-grained/{traceId}:
+        post:
+            summary: Get coarse-grained energy analysis
+            description: Returns total energy consumption for a complete trace session
+            parameters:
+                - name: traceId
+                  in: path
+                  required: true
+                  description: The trace ID to analyze
+                  schema:
+                      type: string
+                      example: "trace-123"
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CoarseGrainedRequest"
+            responses:
+                "200":
+                    description: Successful energy analysis
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/CoarseGrainedResponse"
+                "400":
+                    description: Bad request - invalid input
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                "500":
+                    description: Internal server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+
+    /fine-grained/{traceId}:
+        post:
+            summary: Get fine-grained energy analysis
+            description: Returns energy breakdown per user event and HTTP request
+            parameters:
+                - name: traceId
+                  in: path
+                  required: true
+                  description: The trace ID to analyze
+                  schema:
+                      type: string
+                      example: "trace-123"
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/FineGrainedRequest"
+            responses:
+                "200":
+                    description: Successful energy analysis with detailed breakdown
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/FineGrainedResponse"
+                "400":
+                    description: Bad request - invalid input
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                "500":
+                    description: Internal server error
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+
+components:
+    schemas:
+        CoarseGrainedRequest:
+            type: object
+            required:
+                - userId
+            properties:
+                userId:
+                    type: string
+                    description: User identifier for the trace session
+                    example: "user-456"
+
+        FineGrainedRequest:
+            type: object
+            required:
+                - userId
+                - userEvents
+            properties:
+                userId:
+                    type: string
+                    description: User identifier for the trace session
+                    example: "user-456"
+                userEvents:
+                    type: array
+                    items:
+                        type: string
+                    description: List of user event types to analyze
+                    example: ["click", "scroll", "keypress"]
+
+        EnergyBreakdown:
+            type: object
+            properties:
+                total:
+                    type: number
+                    format: float
+                    description: Total energy consumption
+                    example: 0.0
+                frontend:
+                    type: number
+                    format: float
+                    description: Frontend energy consumption
+                    example: 0.0
+                backend:
+                    type: number
+                    format: float
+                    description: Backend energy consumption
+                    example: 0.0
+                database:
+                    type: number
+                    format: float
+                    description: Database energy consumption
+                    example: 0.0
+
+        Duration:
+            type: object
+            properties:
+                startTime:
+                    type: integer
+                    format: int64
+                    description: Start time as Unix timestamp in nanoseconds
+                    example: 1234567890
+                endTime:
+                    type: integer
+                    format: int64
+                    description: End time as Unix timestamp in nanoseconds
+                    example: 1234567890
+
+        CoarseGrainedResponse:
+            type: object
+            properties:
+                type:
+                    type: string
+                    enum: ["coarse-grained"]
+                    example: "coarse-grained"
+                traceId:
+                    type: string
+                    description: The analyzed trace ID
+                    example: "trace-123"
+                energy:
+                    $ref: "#/components/schemas/EnergyBreakdown"
+                duration:
+                    $ref: "#/components/schemas/Duration"
+
+        DatabaseQuery:
+            type: object
+            properties:
+                spanId:
+                    type: string
+                    description: Database query span ID
+                    example: "span-789"
+                statement:
+                    type: string
+                    description: SQL statement executed
+                    example: "SELECT * FROM users"
+                energy:
+                    type: number
+                    format: float
+                    description: Energy consumed by this query
+                    example: 0.0
+
+        BackendInfo:
+            type: object
+            properties:
+                spanId:
+                    type: string
+                    description: Backend span ID
+                    example: "span-456"
+                route:
+                    type: string
+                    description: Backend route path
+                    example: "/api/data"
+                energy:
+                    $ref: "#/components/schemas/EnergyBreakdown"
+                databaseQueries:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/DatabaseQuery"
+
+        HTTPRequest:
+            type: object
+            properties:
+                spanId:
+                    type: string
+                    description: HTTP request span ID
+                    example: "span-123"
+                method:
+                    type: string
+                    description: HTTP method
+                    example: "GET"
+                url:
+                    type: string
+                    description: Request URL
+                    example: "/api/data"
+                startTime:
+                    type: integer
+                    format: int64
+                    description: Request start time as Unix timestamp in nanoseconds
+                    example: 1234567890
+                endTime:
+                    type: integer
+                    format: int64
+                    description: Request end time as Unix timestamp in nanoseconds
+                    example: 1234567890
+                backend:
+                    $ref: "#/components/schemas/BackendInfo"
+
+        UserEvent:
+            type: object
+            properties:
+                spanId:
+                    type: string
+                    description: User event span ID
+                    example: "span-abc"
+                eventType:
+                    type: string
+                    description: Type of user event
+                    example: "click"
+                target:
+                    type: string
+                    description: XPath or selector of the target element
+                    example: "//*[@id='button']"
+                timestamp:
+                    type: integer
+                    format: int64
+                    description: Event timestamp as Unix timestamp in nanoseconds
+                    example: 1234567890
+                energy:
+                    $ref: "#/components/schemas/EnergyBreakdown"
+                httpRequests:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/HTTPRequest"
+
+        FineGrainedResponse:
+            type: object
+            properties:
+                type:
+                    type: string
+                    enum: ["fine-grained"]
+                    example: "fine-grained"
+                traceId:
+                    type: string
+                    description: The analyzed trace ID
+                    example: "trace-123"
+                energy:
+                    $ref: "#/components/schemas/EnergyBreakdown"
+                duration:
+                    $ref: "#/components/schemas/Duration"
+                userEvents:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/UserEvent"
+
+        Error:
+            type: object
+            properties:
+                message:
+                    type: string
+                    description: Error message
+                    example: "Invalid trace ID format"

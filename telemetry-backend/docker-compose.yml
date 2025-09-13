@@ -1,0 +1,43 @@
+services:
+    otel-collector:
+        image: otel/opentelemetry-collector-contrib:0.93.0
+        container_name: otel-collector
+        command: ["--config=/etc/otel-config.yaml"] # Ensure this matches the filename
+        volumes:
+            - ./otel-config.yaml:/etc/otel-config.yaml # Ensure both filenames match exactly
+        ports:
+            - "4317:4317" # OTLP gRPC receiver
+            - "4318:4318" # OTLP HTTP receiver
+        depends_on:
+            - jaeger
+            - elasticsearch
+
+    elasticsearch:
+        image: elastic/elasticsearch:8.18.4
+        container_name: elasticsearch
+        environment:
+            - discovery.type=single-node
+            - xpack.security.enabled=false
+        ports:
+            - "9200:9200" # Elasticsearch HTTP API
+
+    kibana:
+        image: kibana:8.10.2
+        container_name: kibana
+        environment:
+            - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+        ports:
+            - "5601:5601" # Kibana UI
+        depends_on:
+            - elasticsearch
+
+    jaeger:
+        image: jaegertracing/jaeger:2.7.0
+        container_name: jaeger
+        ports:
+            - "16686:16686" # Jaeger UI
+            - "14268:14268" # HTTP endpoint for traces
+            - "6831:6831/udp" # Agent UDP for Thrift compact
+            - "6832:6832/udp" # Agent UDP for Thrift binary
+            - "4320:4318" # Jeager HTTP receiver
+            - "16685:16685" #Jaeger gRPC API

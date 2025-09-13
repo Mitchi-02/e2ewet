@@ -1,0 +1,41 @@
+receivers:
+    otlp:
+        protocols:
+            http:
+                cors:
+                    allowed_origins:
+                        - "http://localhost:5501" # live server
+                        - "http://localhost:5500" # vs code live server
+                        - "http://localhost:4200" # Angular (Default)
+                        - "http://localhost:4201" # React (Default)
+                        - "http://localhost:4202" # Angular (Custom)
+                        - "http://localhost:5173" # React (With Vite)
+                        - "http://localhost:8888" # GWT (Default)
+                        - "http://localhost:8080" # JPetstore backend
+                endpoint: "0.0.0.0:4318"
+
+processors:
+    batch:
+
+exporters:
+    debug:
+        verbosity: detailed
+
+    elasticsearch/trace:
+        timeout: 3600s
+        endpoints: [http://elasticsearch:9200]
+        traces_index: "green-it"
+        tls:
+            insecure_skip_verify: true
+
+    otlp:
+        endpoint: "http://jaeger:4317" # Send traces to Jaeger via gRPC
+        tls:
+            insecure: true
+
+service:
+    pipelines:
+        traces:
+            receivers: [otlp]
+            processors: [batch]
+            exporters: [debug, otlp, elasticsearch/trace]

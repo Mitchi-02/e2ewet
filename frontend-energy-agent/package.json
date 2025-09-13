@@ -1,0 +1,21 @@
+{
+    "name": "extension-ts",
+    "version": "1.0.0",
+    "main": "index.js",
+    "scripts": {
+        "build:core": "vite build --mode production",
+        "build:content": "vite build --config vite.config.content.ts --mode production",
+        "build": "npm run build:core && npm run build:content"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "description": "",
+    "devDependencies": {
+        "@types/firefox-webext-browser": "^120.0.4",
+        "@types/node": "^22.15.18",
+        "concurrently": "^9.1.2",
+        "typescript": "^5.8.3",
+        "vite": "^6.3.5"
+    }
+}

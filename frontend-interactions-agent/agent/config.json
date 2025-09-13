@@ -1,0 +1,25 @@
+{
+    "service": {
+        "name": "green-it-frontend",
+        "version": "1.0.0"
+    },
+    "collectorEndpoint": "http://localhost:4318/v1/traces",
+    "enabledEvents": {
+        "click": true,
+        "change": false,
+        "select": false,
+        "submit": true,
+        "scroll": false,
+        "scrollend": false,
+        "drag": false,
+        "dragend": false,
+        "dragenter": false,
+        "dragleave": false,
+        "dragover": false,
+        "dragstart": false,
+        "drop": false,
+        "focus": false,
+        "focusin": false,
+        "focusout": false
+    }
+}
